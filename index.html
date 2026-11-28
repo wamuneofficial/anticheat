@@ -3,136 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>Anti-Cheat CF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@700;900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
   :root {
-    --bg: #f5f6f8;
-    --card-bg: #ffffff;
-    --text: #1b1f24;
-    --muted: #5b6572;
-    --accent: #2563eb;
-    --accent-text: #ffffff;
-    --border: #e2e5ea;
-    --ok: #1a8a4a;
-    --warn: #b45309;
-    --err: #b42318;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #14161a;
-      --card-bg: #1e2126;
-      --text: #eef0f2;
-      --muted: #9aa4b2;
-      --accent: #4f8cff;
-      --accent-text: #0b0e12;
-      --border: #2b2f36;
-      --ok: #3ecb7e;
-      --warn: #e5a44d;
-      --err: #f2685f;
-    }
+    --page: #000; --text: #f2f2f2; --text-2: #a3a3a3; --muted: #6b6b6b; --border: #262626;
+    --ok: #6fd083; --warn: #e8a33d; --err: #ff5c57;
+    --display: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --body: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100%;
-  }
+  html, body { margin: 0; padding: 0; background: var(--page); color: var(--text); }
   body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
+    min-height: 100vh; display: flex; flex-direction: column;
+    font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased;
   }
-  .card {
-    width: 100%;
-    max-width: 440px;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px 24px;
-    text-align: center;
-  }
-  .badge {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    margin-bottom: 14px;
-  }
+  ::selection { background: var(--text); color: var(--page); }
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .top { border-bottom: 2px solid var(--text); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { font: 700 18px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+  .status { display: flex; align-items: center; gap: 10px; font: 400 13px var(--mono); color: var(--muted); }
+  .badge { display: inline-block; width: 10px; height: 10px; }
   .badge.loading { background: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
   .badge.online { background: var(--ok); }
   .badge.warn { background: var(--warn); }
   .badge.offline { background: var(--err); }
-  @keyframes pulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-  }
+  @keyframes pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; padding-bottom: 88px; }
   h1 {
-    font-size: 22px;
-    margin: 0 0 10px;
-    line-height: 1.3;
+    font: 900 clamp(44px, 8.4vw, 104px)/.98 var(--display); letter-spacing: -.02em;
+    margin: 0 0 28px; max-width: 14ch;
   }
-  p {
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--muted);
-    margin: 0 0 8px;
-  }
-  .meta {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 14px;
-  }
-  .actions {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-  }
+  p { margin: 0; max-width: 56ch; color: var(--text-2); font-size: 17px; }
+  .meta { margin-top: 18px; font: 400 13px var(--mono); color: var(--muted); }
+  .meta:empty { display: none; }
+  .actions { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; }
+  .actions:empty { display: none; }
   button {
-    font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    padding: 10px 20px;
-    border-radius: 10px;
-    border: none;
-    background: var(--accent);
-    color: var(--accent-text);
-    cursor: pointer;
+    font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .1em;
+    padding: 0 26px; min-height: 48px; border-radius: 0; cursor: pointer;
+    background: var(--text); color: var(--page); border: 1px solid var(--text);
   }
-  button:active { opacity: 0.85; }
+  button:hover { background: var(--page); color: var(--text); }
   a.manual-link {
-    color: var(--accent);
-    font-size: 14px;
-    word-break: break-all;
+    color: var(--text); font: 500 15px var(--mono); word-break: break-all;
+    text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px;
   }
-  .countdown {
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .title-row {
-    font-size: 13px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 4px;
+  a.manual-link:hover { text-decoration-color: var(--text); }
+  .countdown { font: 400 13px var(--mono); color: var(--muted); }
+  footer { border-top: 1px solid var(--border); }
+  footer .wrap { padding-top: 22px; padding-bottom: 36px; font: 12px/1.7 var(--mono); color: var(--muted); }
+  @media (max-width: 720px) {
+    .wrap { padding: 0 18px; }
+    main { padding-top: 48px; padding-bottom: 56px; }
+    p { font-size: 16px; }
   }
 </style>
 </head>
 <body>
-  <main class="card" id="card" aria-live="polite">
-    <div class="title-row">Anti-Cheat CF</div>
-    <div class="badge loading" id="badge"></div>
+  <header class="top"><div class="wrap">
+    <span class="brand">Anti-Cheat CF</span>
+    <span class="status"><span class="badge loading" id="badge"></span>сервер</span>
+  </div></header>
+  <main class="wrap" id="card" aria-live="polite">
     <h1 id="heading">Проверяем сервер...</h1>
     <p id="text">Проверяем, включён ли сервер...</p>
     <div class="meta" id="meta"></div>
     <div class="actions" id="actions"></div>
   </main>
+  <footer><div class="wrap">Детекция читеров на Codeforces. Оценка модели означает повод для ручной проверки, а не бан.</div></footer>
 
 <script>
 (function () {
