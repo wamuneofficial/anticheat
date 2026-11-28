@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,11 +117,10 @@
       footer: "Cheater detection for Codeforces. A model score is a reason for manual review, not a ban.", locale: "en-GB"
     }
   };
-  var LANG = "ru";
+  var LANG = "en";   // по умолчанию английский, пока посетитель не выбрал другой
   try {
     var saved = localStorage.getItem("ac-lang");
     if (saved === "ru" || saved === "en") LANG = saved;
-    else if (!/^(ru|uk|be|kk)/i.test(navigator.language || "ru")) LANG = "en";
   } catch (e) {}
   function t(key) { return T[LANG][key]; }
   function applyLang() {
