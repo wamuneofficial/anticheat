@@ -94,6 +94,8 @@
 (function () {
   "use strict";
 
+  // Основной адрес: постоянная версия на Vercel. status.json (тоннель с ноутбука) — запасной вариант.
+  var PRIMARY_URL = "https://wetshore.vercel.app";
   var STATUS_API_URL = "https://api.github.com/repos/wamuneofficial/anticheat/contents/status.json";
   var RECHECK_SECONDS = 20;
 
@@ -294,6 +296,20 @@
 
   function runCheck() {
     showLoading();
+    checkAlive(PRIMARY_URL)
+      .then(function (resp) {
+        if (resp.status === 200) {
+          showOnline(PRIMARY_URL);
+        } else {
+          checkLaptop();
+        }
+      })
+      .catch(function () {
+        checkLaptop();
+      });
+  }
+
+  function checkLaptop() {
     getStatus()
       .then(function (status) {
         var lastKnown = formatLocal((status && (status.last_online || status.updated)) || null);
