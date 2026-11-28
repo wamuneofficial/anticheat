@@ -65,6 +65,8 @@
   .countdown { font: 400 13px var(--mono); color: var(--muted); }
   footer { border-top: 1px solid var(--border); }
   footer .wrap { padding-top: 22px; padding-bottom: 36px; font: 12px/1.7 var(--mono); color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; }
+  .foot a { color: var(--text-2); text-decoration: none; } .foot a:hover { color: var(--text); }
   @media (max-width: 720px) {
     .wrap { padding: 0 18px; }
     main { padding-top: 48px; padding-bottom: 56px; }
@@ -86,7 +88,7 @@
     <div class="meta" id="meta"></div>
     <div class="actions" id="actions"></div>
   </main>
-  <footer><div class="wrap" id="footer-text">Детекция читеров на Codeforces. Оценка модели означает повод для ручной проверки, а не бан.</div></footer>
+  <footer><div class="wrap foot"><span>Anti-Cheat CF</span><a href="mailto:darmenalzhan2@gmail.com">darmenalzhan2@gmail.com</a></div></footer>
 
 <script>
 (function () {
@@ -123,7 +125,6 @@
   function applyLang() {
     document.documentElement.lang = LANG;
     document.getElementById("status-label").textContent = t("server");
-    document.getElementById("footer-text").textContent = t("footer");
     var btns = document.querySelectorAll(".lang button");
     for (var i = 0; i < btns.length; i++) {
       btns[i].setAttribute("aria-current", btns[i].getAttribute("data-lang") === LANG ? "true" : "false");
