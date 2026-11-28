@@ -27,7 +27,14 @@
   .top { border-bottom: 2px solid var(--text); }
   .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
   .brand { font: 700 18px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+  .right { display: flex; align-items: center; gap: 28px; }
   .status { display: flex; align-items: center; gap: 10px; font: 400 13px var(--mono); color: var(--muted); }
+  .lang { display: flex; gap: 10px; }
+  .lang button {
+    background: none; border: 0; padding: 0; min-height: 0; font: 500 12px var(--mono); letter-spacing: 0;
+    color: var(--muted); cursor: pointer; text-transform: uppercase;
+  }
+  .lang button:hover, .lang button[aria-current="true"] { color: var(--text); background: none; }
   .badge { display: inline-block; width: 10px; height: 10px; }
   .badge.loading { background: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
   .badge.online { background: var(--ok); }
@@ -68,7 +75,10 @@
 <body>
   <header class="top"><div class="wrap">
     <span class="brand">Anti-Cheat CF</span>
-    <span class="status"><span class="badge loading" id="badge"></span>сервер</span>
+    <div class="right">
+      <span class="status"><span class="badge loading" id="badge"></span><span id="status-label">сервер</span></span>
+      <div class="lang"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>
+    </div>
   </div></header>
   <main class="wrap" id="card" aria-live="polite">
     <h1 id="heading">Проверяем сервер...</h1>
@@ -76,7 +86,7 @@
     <div class="meta" id="meta"></div>
     <div class="actions" id="actions"></div>
   </main>
-  <footer><div class="wrap">Детекция читеров на Codeforces. Оценка модели означает повод для ручной проверки, а не бан.</div></footer>
+  <footer><div class="wrap" id="footer-text">Детекция читеров на Codeforces. Оценка модели означает повод для ручной проверки, а не бан.</div></footer>
 
 <script>
 (function () {
@@ -84,6 +94,41 @@
 
   var STATUS_API_URL = "https://api.github.com/repos/wamuneofficial/anticheat/contents/status.json";
   var RECHECK_SECONDS = 20;
+
+  var T = {
+    ru: {
+      server: "сервер", loadingH: "Проверяем сервер...", loadingT: "Проверяем, включён ли сервер...",
+      onlineH: "Сервер включён, открываем...", onlineT: "Если переход не начался автоматически, воспользуйтесь ссылкой ниже.",
+      downH: "Ноутбук в сети, но дашборд не запущен", downT: "Тоннель отвечает, но сам дашборд на ноутбуке сейчас не работает.",
+      offH: "Сервер выключен", offT: "Дашборд работает на ноутбуке владельца, и сейчас он выключен или не в сети.",
+      last: "Последний раз был в сети: ", retry: "Проверить снова", next: "Следующая проверка через ", sec: " с",
+      footer: "Детекция читеров на Codeforces. Оценка модели означает повод для ручной проверки, а не бан.", locale: "ru-RU"
+    },
+    en: {
+      server: "server", loadingH: "Checking the server...", loadingT: "Checking whether the server is on...",
+      onlineH: "Server is on, opening...", onlineT: "If the redirect did not start automatically, use the link below.",
+      downH: "Laptop is online, but the dashboard is not running", downT: "The tunnel responds, but the dashboard on the laptop is not running right now.",
+      offH: "Server is off", offT: "The dashboard runs on the owner's laptop, which is currently off or offline.",
+      last: "Last online: ", retry: "Check again", next: "Next check in ", sec: " s",
+      footer: "Cheater detection for Codeforces. A model score is a reason for manual review, not a ban.", locale: "en-GB"
+    }
+  };
+  var LANG = "ru";
+  try {
+    var saved = localStorage.getItem("ac-lang");
+    if (saved === "ru" || saved === "en") LANG = saved;
+    else if (!/^(ru|uk|be|kk)/i.test(navigator.language || "ru")) LANG = "en";
+  } catch (e) {}
+  function t(key) { return T[LANG][key]; }
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.getElementById("status-label").textContent = t("server");
+    document.getElementById("footer-text").textContent = t("footer");
+    var btns = document.querySelectorAll(".lang button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-current", btns[i].getAttribute("data-lang") === LANG ? "true" : "false");
+    }
+  }
   var ALIVE_TIMEOUT_MS = 6000;
 
   var badgeEl = document.getElementById("badge");
@@ -120,7 +165,7 @@
   function renderCountdown() {
     var el = document.getElementById("countdown-text");
     if (el) {
-      el.textContent = "Следующая проверка через " + countdownValue + " с";
+      el.textContent = t("next") + countdownValue + t("sec");
     }
   }
 
@@ -137,7 +182,7 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return null;
     try {
-      return d.toLocaleString("ru-RU");
+      return d.toLocaleString(t("locale"));
     } catch (e) {
       return d.toString();
     }
@@ -145,55 +190,37 @@
 
   function showLoading() {
     clearCountdown();
-    setState("loading", "Проверяем сервер...", "Проверяем, включён ли сервер...", "", "");
+    setState("loading", t("loadingH"), t("loadingT"), "", "");
   }
 
   function showOnline(url) {
     clearCountdown();
     var actions =
       '<a class="manual-link" href="' + escapeHtml(url) + '">' + escapeHtml(url) + "</a>";
-    setState(
-      "online",
-      "Сервер включён, открываем...",
-      "Если переход не начался автоматически, воспользуйтесь ссылкой ниже.",
-      "",
-      actions
-    );
+    setState("online", t("onlineH"), t("onlineT"), "", actions);
     try {
-      window.location.replace(url);
+      window.location.replace(url.replace(/\/+$/, "") + "/?lang=" + LANG);
     } catch (e) {
       // игнорируем — ссылка ниже всё равно есть
     }
   }
 
   function showDashboardDown(lastKnown) {
-    var meta = lastKnown ? "Последний раз был в сети: " + escapeHtml(lastKnown) : "";
+    var meta = lastKnown ? t("last") + escapeHtml(lastKnown) : "";
     var actions =
-      '<button id="retry-btn" type="button">Проверить снова</button>' +
+      '<button id="retry-btn" type="button">' + t("retry") + "</button>" +
       '<div class="countdown" id="countdown-text"></div>';
-    setState(
-      "warn",
-      "Ноутбук в сети, но дашборд не запущен",
-      "Тоннель отвечает, но сам дашборд на ноутбуке сейчас не работает.",
-      meta,
-      actions
-    );
+    setState("warn", t("downH"), t("downT"), meta, actions);
     bindRetry();
     startCountdown();
   }
 
   function showOffline(lastKnown) {
-    var meta = lastKnown ? "Последний раз был в сети: " + escapeHtml(lastKnown) : "";
+    var meta = lastKnown ? t("last") + escapeHtml(lastKnown) : "";
     var actions =
-      '<button id="retry-btn" type="button">Проверить снова</button>' +
+      '<button id="retry-btn" type="button">' + t("retry") + "</button>" +
       '<div class="countdown" id="countdown-text"></div>';
-    setState(
-      "offline",
-      "Сервер выключен",
-      "Дашборд работает на ноутбуке владельца, и сейчас он выключен или не в сети.",
-      meta,
-      actions
-    );
+    setState("offline", t("offH"), t("offT"), meta, actions);
     bindRetry();
     startCountdown();
   }
@@ -293,6 +320,16 @@
       });
   }
 
+  var langBtns = document.querySelectorAll(".lang button");
+  for (var i = 0; i < langBtns.length; i++) {
+    langBtns[i].addEventListener("click", function () {
+      LANG = this.getAttribute("data-lang");
+      try { localStorage.setItem("ac-lang", LANG); } catch (e) {}
+      applyLang();
+      runCheck();
+    });
+  }
+  applyLang();
   runCheck();
 })();
 </script>
